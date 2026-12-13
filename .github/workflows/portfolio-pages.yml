@@ -1,0 +1,41 @@
+name: Publish portfolio
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - style.css
+      - abdramane-coulibaly.webp
+      - captures/**
+      - .github/workflows/portfolio-pages.yml
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: portfolio-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare static files
+        run: |
+          mkdir _portfolio
+          cp index.html style.css abdramane-coulibaly.webp _portfolio/
+          cp -r captures _portfolio/
+          for file in unisphere fseg couture; do
+            test -s "_portfolio/captures/$file.png"
+          done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _portfolio
+      - name: Deploy portfolio
+        id: deploy
+        uses: actions/deploy-pages@v4
